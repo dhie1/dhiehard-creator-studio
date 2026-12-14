@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>TikTok Authorization Callback — Dhiehard Creator Studio</title>
+<meta name="description" content="TikTok authorization callback for Dhiehard Creator Studio.">
+<link rel="icon" href="assets/app-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./"><img src="assets/app-icon.png" alt="" width="44" height="44"><span>Dhiehard Creator Studio</span></a>
+  <nav aria-label="Main navigation"><a href="./">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+</header>
+<main class="callback">
+  <section class="callback-card" aria-live="polite">
+    <p class="eyebrow">TikTok authorization</p>
+    <h1 id="status-title">Checking authorization result…</h1>
+    <p id="status-message">This page reads the result returned by TikTok locally in your browser.</p>
+
+    <div id="code-box" class="code-box">
+      <p><strong>Authorization code</strong></p>
+      <code id="authorization-code"></code>
+      <p><button class="copy-button" id="copy-button" type="button">Copy code for the local helper</button></p>
+      <p id="copy-status" role="status"></p>
+    </div>
+
+    <p class="warning"><strong>Keep this code private.</strong> Paste it only into the Dhiehard Creator Studio local helper that started this authorization. Do not share it in chat, email, screenshots, or public pages. This callback page does not send the code to analytics or another third-party server.</p>
+    <p>If authorization failed or you did not start this connection, close this page and contact <a href="mailto:dhiehardiana@gmail.com">dhiehardiana@gmail.com</a> without sending any code or token.</p>
+    <p><a href="./">Return to Dhiehard Creator Studio</a></p>
+  </section>
+</main>
+<footer><span>© 2026 Dhiehard Creator Studio</span><nav><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></nav></footer>
+<script>
+(function () {
+  var params = new URLSearchParams(window.location.search);
+  var code = params.get('code');
+  var error = params.get('error');
+  var errorDescription = params.get('error_description');
+  var title = document.getElementById('status-title');
+  var message = document.getElementById('status-message');
+  var codeBox = document.getElementById('code-box');
+  var codeElement = document.getElementById('authorization-code');
+  var copyButton = document.getElementById('copy-button');
+  var copyStatus = document.getElementById('copy-status');
+
+  if (code) {
+    title.textContent = 'TikTok authorization received';
+    message.textContent = 'Copy the authorization code below into the protected Dhiehard Creator Studio local helper to finish connecting your account. Connection alone does not publish a video.';
+    codeElement.textContent = code;
+    codeBox.style.display = 'block';
+  } else if (error) {
+    title.textContent = 'TikTok authorization was not completed';
+    message.textContent = errorDescription || 'TikTok returned an authorization error. You can close this page and try again from Dhiehard Creator Studio.';
+  } else {
+    title.textContent = 'No TikTok authorization result found';
+    message.textContent = 'Open this page only by completing the TikTok authorization flow started in Dhiehard Creator Studio.';
+  }
+
+  copyButton.addEventListener('click', function () {
+    if (!code) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(code).then(function () {
+        copyStatus.textContent = 'Copied. Paste it only into the local helper.';
+      }).catch(function () {
+        copyStatus.textContent = 'Copy failed. Select the code manually and paste it only into the local helper.';
+      });
+    } else {
+      copyStatus.textContent = 'Select the code manually and paste it only into the local helper.';
+    }
+  });
+})();
+</script>
+</body>
+</html>
