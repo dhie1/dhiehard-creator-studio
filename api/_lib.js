@@ -106,7 +106,7 @@ function makeHandler(method, handler) {
       }
       const body = method === 'POST' ? await readJsonBody(req) : {};
       const result = await handler(body, req);
-      const status = result && result.status ? result.status : 200;
+      const status = result && Number.isInteger(result.status) ? result.status : 200;
       const payload = result && result.payload !== undefined ? result.payload : result;
       return sendJson(res, status, payload);
     } catch (err) {
