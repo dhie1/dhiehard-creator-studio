@@ -5,4 +5,4 @@
 // Leave empty until the backend is deployed; the studio page will then
 // explain that the backend is not configured yet. Never put a TikTok
 // client secret or token in this file.
-window.DCS_API_BASE = '';
+window.DCS_API_BASE = 'https://dhiehard-creator-studio.vercel.app';
