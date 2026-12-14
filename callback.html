@@ -12,31 +12,35 @@
 <body>
 <header class="site-header">
   <a class="brand" href="./"><img src="assets/app-icon.png" alt="" width="44" height="44"><span>Dhiehard Creator Studio</span></a>
-  <nav aria-label="Main navigation"><a href="./">Home</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
+  <nav aria-label="Main navigation"><a href="./">Home</a><a href="studio.html">Studio</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a></nav>
 </header>
 <main class="callback">
   <section class="callback-card" aria-live="polite">
     <p class="eyebrow">TikTok authorization</p>
     <h1 id="status-title">Checking authorization result…</h1>
-    <p id="status-message">This page reads the result returned by TikTok locally in your browser.</p>
+    <p id="status-message">This page reads the result returned by TikTok in your browser.</p>
 
     <div id="code-box" class="code-box">
       <p><strong>Authorization code</strong></p>
       <code id="authorization-code"></code>
-      <p><button class="copy-button" id="copy-button" type="button">Copy code for the local helper</button></p>
+      <p><button class="copy-button" id="copy-button" type="button">Copy code</button></p>
       <p id="copy-status" role="status"></p>
     </div>
 
-    <p class="warning"><strong>Keep this code private.</strong> Paste it only into the Dhiehard Creator Studio local helper that started this authorization. Do not share it in chat, email, screenshots, or public pages. This callback page does not send the code to analytics or another third-party server.</p>
+    <p class="warning"><strong>Keep this code private.</strong> When the Dhiehard Creator Studio backend is configured, this page sends the code only to that backend to finish connecting your account; it is never sent to analytics or advertising services. Do not share the code in chat, email, screenshots, or public pages.</p>
     <p>If authorization failed or you did not start this connection, close this page and contact <a href="mailto:dhiehardiana@gmail.com">dhiehardiana@gmail.com</a> without sending any code or token.</p>
-    <p><a href="./">Return to Dhiehard Creator Studio</a></p>
+    <p><a href="studio.html">Go to the studio</a> · <a href="./">Return to Dhiehard Creator Studio</a></p>
   </section>
 </main>
 <footer><span>© 2026 Dhiehard Creator Studio</span><nav><a href="privacy.html">Privacy Policy</a><a href="terms.html">Terms of Service</a></nav></footer>
+<script src="config.js"></script>
 <script>
 (function () {
+  var API_BASE = (window.DCS_API_BASE || '').replace(/\/+$/, '');
+  var REDIRECT_URI = 'https://dhie1.github.io/dhiehard-creator-studio/callback.html';
   var params = new URLSearchParams(window.location.search);
   var code = params.get('code');
+  var state = params.get('state');
   var error = params.get('error');
   var errorDescription = params.get('error_description');
   var title = document.getElementById('status-title');
@@ -46,11 +50,51 @@
   var copyButton = document.getElementById('copy-button');
   var copyStatus = document.getElementById('copy-status');
 
-  if (code) {
+  // Remove the code from the visible URL as soon as it has been read.
+  if (window.history && window.history.replaceState) {
+    window.history.replaceState(null, '', window.location.pathname);
+  }
+
+  function showFallback(text) {
     title.textContent = 'TikTok authorization received';
-    message.textContent = 'Copy the authorization code below into the protected Dhiehard Creator Studio local helper to finish connecting your account. Connection alone does not publish a video.';
+    message.textContent = text;
     codeElement.textContent = code;
     codeBox.style.display = 'block';
+  }
+
+  if (code) {
+    var expectedState = null;
+    try { expectedState = window.sessionStorage.getItem('dcs_oauth_state'); } catch (e) { /* ignore */ }
+    if (expectedState && state !== expectedState) {
+      title.textContent = 'Authorization could not be verified';
+      message.textContent = 'The returned state did not match the connection started in this browser, so the code was not sent anywhere. Close this page and start again from the studio.';
+    } else if (API_BASE) {
+      title.textContent = 'Finishing TikTok connection…';
+      message.textContent = 'Sending the authorization code only to the Dhiehard Creator Studio backend to complete the connection.';
+      fetch(API_BASE + '/api/oauth/token', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ code: code, redirectUri: REDIRECT_URI, state: state || undefined })
+      }).then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (data) {
+          if (!response.ok || !data.session) {
+            var err = (data && data.error) || {};
+            throw new Error(err.message || 'The backend could not finish the connection.');
+          }
+          try {
+            window.localStorage.setItem('dcs_session', data.session);
+            window.sessionStorage.removeItem('dcs_oauth_state');
+          } catch (e) { /* ignore */ }
+          title.textContent = 'TikTok connected';
+          message.textContent = 'Connection complete. Redirecting to the studio… Connection alone does not publish a video.';
+          window.location.replace('studio.html');
+        });
+      }).catch(function (err) {
+        showFallback('The backend could not finish the connection (' + err.message + '). You can copy the code below for the protected Dhiehard helper, or start again from the studio. Connection alone does not publish a video.');
+      });
+    } else {
+      showFallback('The Dhiehard Creator Studio backend is not configured yet, so the code was not sent anywhere. Copy it only into the protected Dhiehard helper that started this authorization. Connection alone does not publish a video.');
+    }
   } else if (error) {
     title.textContent = 'TikTok authorization was not completed';
     message.textContent = errorDescription || 'TikTok returned an authorization error. You can close this page and try again from Dhiehard Creator Studio.';
@@ -63,12 +107,12 @@
     if (!code) return;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(code).then(function () {
-        copyStatus.textContent = 'Copied. Paste it only into the local helper.';
+        copyStatus.textContent = 'Copied. Paste it only into the protected Dhiehard helper.';
       }).catch(function () {
-        copyStatus.textContent = 'Copy failed. Select the code manually and paste it only into the local helper.';
+        copyStatus.textContent = 'Copy failed. Select the code manually and paste it only into the protected Dhiehard helper.';
       });
     } else {
-      copyStatus.textContent = 'Select the code manually and paste it only into the local helper.';
+      copyStatus.textContent = 'Select the code manually and paste it only into the protected Dhiehard helper.';
     }
   });
 })();

@@ -43,8 +43,8 @@
   <p>Creator information and TikTok data are not sold. They are not used to publish content without the creator's confirmation.</p>
 
   <h2>Authorization codes and access tokens</h2>
-  <p>TikTok may return a short-lived authorization code to the registered callback page. The callback page is designed to show the authorization result locally in the browser and, when needed, let the creator copy the code into the protected local helper. The callback page does not send the code to third-party analytics or advertising services.</p>
-  <p>Access and refresh tokens are to be handled only by the protected local or server-side helper used for the authorized workflow. Tokens and client secrets must not be placed in this public website, public source code, email, or chat. Access to stored credentials is limited to the operator and the systems needed to perform the creator-authorized action.</p>
+  <p>TikTok may return a short-lived authorization code to the registered callback page. When the Dhiehard Creator Studio backend is configured, the callback page sends the code only to that backend to complete the connection; otherwise it shows the code locally so the creator can copy it into the protected Dhiehard helper. The callback page does not send the code to third-party analytics or advertising services.</p>
+  <p>Access and refresh tokens are handled only by the protected Dhiehard Creator Studio backend. The creator's browser stores an encrypted session instead of raw tokens. Tokens and client secrets must not be placed in this public website, public source code, email, or chat. Access to stored credentials is limited to the operator and the systems needed to perform the creator-authorized action.</p>
 
   <h2>Sharing</h2>
   <p>Information is shared with TikTok as necessary to complete the creator-authorized upload or publication. It may also be disclosed when required by law, to protect rights and safety, or to a service provider that processes information only to operate the service under appropriate confidentiality and security obligations. Creator data is not sold to advertisers or data brokers.</p>

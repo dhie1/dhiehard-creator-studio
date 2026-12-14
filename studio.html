@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Studio — Dhiehard Creator Studio</title>
+<meta name="description" content="Connect TikTok, review posting settings, and publish original vertical video through TikTok's Content Posting API.">
+<link rel="icon" href="assets/app-icon.png">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="brand" href="./" aria-label="Dhiehard Creator Studio home">
+    <img src="assets/app-icon.png" alt="" width="44" height="44">
+    <span>Dhiehard Creator Studio</span>
+  </a>
+  <nav aria-label="Main navigation">
+    <a href="./">Home</a>
+    <a href="studio.html" aria-current="page">Studio</a>
+    <a href="privacy.html">Privacy</a>
+    <a href="terms.html">Terms</a>
+  </nav>
+</header>
+
+<main class="studio">
+  <p class="eyebrow">Creator studio</p>
+  <h1>Connect TikTok and publish with creator control</h1>
+  <p class="status-note"><strong>Current status:</strong> the TikTok integration is in sandbox testing and platform review. Only authorized test accounts can connect right now, and posts from unaudited clients are restricted to private (<em>Only me</em>) viewing on private accounts. Public availability will begin only after TikTok approves the required permissions and posting audit.</p>
+
+  <div id="studio-error" class="studio-alert" role="alert" hidden></div>
+  <div id="studio-message" class="studio-alert ok" role="status" hidden></div>
+
+  <section class="studio-card" id="connect-card">
+    <h2>1. Connect TikTok</h2>
+    <p id="connect-status">Checking backend configuration…</p>
+    <div id="account-box" class="account-box" hidden>
+      <img id="account-avatar" alt="" width="56" height="56" hidden>
+      <div>
+        <strong id="account-name">Connected account</strong>
+        <small id="account-meta"></small>
+      </div>
+    </div>
+    <div class="studio-actions">
+      <button type="button" class="button primary" id="connect-button" disabled>Connect TikTok</button>
+      <button type="button" class="button secondary" id="disconnect-button" hidden>Disconnect</button>
+    </div>
+    <p class="studio-note">Authorization happens on TikTok's own page. Dhiehard Creator Studio never asks for your TikTok password. Connection alone never publishes a video.</p>
+  </section>
+
+  <section class="studio-card" id="post-card" hidden>
+    <h2>2. Review and publish</h2>
+    <form id="post-form">
+      <label class="studio-field">Video file (MP4, MOV, or WebM)
+        <input type="file" id="video-file" accept="video/mp4,video/quicktime,video/webm,.mp4,.mov,.webm" required>
+        <small id="video-meta"></small>
+      </label>
+
+      <fieldset class="studio-field">
+        <legend>Destination</legend>
+        <label class="check-row"><input type="radio" name="mode" value="direct" checked> Direct Post — publish to TikTok after my confirmation (<code>video.publish</code>)</label>
+        <label class="check-row"><input type="radio" name="mode" value="inbox"> Send to TikTok inbox draft — finish posting in the TikTok app (<code>video.upload</code>)</label>
+      </fieldset>
+
+      <div id="direct-fields">
+        <label class="studio-field">Caption
+          <textarea id="caption" rows="4" maxlength="2200" placeholder="Caption and hashtags"></textarea>
+          <small><span id="caption-count">0</span>/2200</small>
+        </label>
+
+        <label class="studio-field">Privacy
+          <select id="privacy"></select>
+          <small>Options come from your TikTok creator settings. While the app is unaudited, TikTok restricts API posts to private viewing.</small>
+        </label>
+
+        <fieldset class="studio-field">
+          <legend>Interactions</legend>
+          <label class="check-row"><input type="checkbox" id="disable-comment"> Disable comments</label>
+          <label class="check-row"><input type="checkbox" id="disable-duet"> Disable Duet</label>
+          <label class="check-row"><input type="checkbox" id="disable-stitch"> Disable Stitch</label>
+        </fieldset>
+
+        <fieldset class="studio-field">
+          <legend>Disclosure</legend>
+          <label class="check-row"><input type="checkbox" id="brand-organic"> This video promotes my own business (brand organic)</label>
+          <label class="check-row"><input type="checkbox" id="brand-content"> This video is a paid partnership for a third-party business (branded content)</label>
+          <label class="check-row"><input type="checkbox" id="is-aigc"> This video is AI-generated content</label>
+        </fieldset>
+      </div>
+
+      <label class="check-row consent-row">
+        <input type="checkbox" id="consent">
+        <span>I own this video or am licensed to publish it, I reviewed the account, caption, privacy, interaction and disclosure settings above, and I explicitly confirm sending this video to TikTok.</span>
+      </label>
+
+      <div class="studio-actions">
+        <button type="submit" class="button primary" id="publish-button">Publish to TikTok</button>
+      </div>
+
+      <div id="upload-progress" hidden>
+        <progress id="progress-bar" value="0" max="100"></progress>
+        <p id="progress-label" role="status"></p>
+      </div>
+      <p id="post-status" role="status"></p>
+    </form>
+  </section>
+</main>
+
+<footer>
+  <span>© 2026 Dhiehard Creator Studio</span>
+  <nav aria-label="Footer navigation">
+    <a href="privacy.html">Privacy Policy</a>
+    <a href="terms.html">Terms of Service</a>
+    <a href="mailto:dhiehardiana@gmail.com">Support</a>
+  </nav>
+</footer>
+<script src="config.js"></script>
+<script src="studio.js"></script>
+</body>
+</html>
